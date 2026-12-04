@@ -142,7 +142,7 @@ async function run() {
         }
       } catch(err) {
         console.error('Error fetching data:', err);
-        res.status(500).send('Internal Server Error');
+        res.status(500).send('Internal Server Error, this is what is sending the error');
       }
     })
 
