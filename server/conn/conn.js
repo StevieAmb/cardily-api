@@ -125,7 +125,7 @@ async function run() {
     //   }
     // })
 
-    app.get('api/proxy', async (req, res, err) => {
+    app.get('/api/proxy', async (req, res, err) => {
       let customerID = req.query.logged_in_customer_id
 
       console.log(customerID, `line 131`)
@@ -170,20 +170,20 @@ async function run() {
       }
     });
 
-    app.post('/occasions/:id', async (req, res) => {
-      let collection = await database.collection("AddressBookKeepers");
-      let presentOccasions = await collection.find().toArray();
-      let matchingUser = presentOccasions.find(occasion => occasion.id === req.params.id)
-      if(matchingUser) {
-        return result = await collection.updateOne({id: req.params.id}, {$push: {occasions:  req.body}})
-      } else {
-        return result = await collection.insertOne({id: req.params.id, occasions:[req.body]});
-      }
+    // app.post('/occasions/:id', async (req, res) => {
+    //   let collection = await database.collection("AddressBookKeepers");
+    //   let presentOccasions = await collection.find().toArray();
+    //   let matchingUser = presentOccasions.find(occasion => occasion.id === req.params.id)
+    //   if(matchingUser) {
+    //     return result = await collection.updateOne({id: req.params.id}, {$push: {occasions:  req.body}})
+    //   } else {
+    //     return result = await collection.insertOne({id: req.params.id, occasions:[req.body]});
+    //   }
    
-      res.send(result)
-    })
+    //   res.send(result)
+    // })
 
-    app.post('api/proxy/occasions', async (req, res) => {
+    app.post('/api/proxy/occasions', async (req, res) => {
       let customerID = req.query.logged_in_customer_id
       let occasion = req.body
 
