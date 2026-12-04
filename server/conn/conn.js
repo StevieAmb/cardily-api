@@ -40,7 +40,7 @@ const client = new MongoClient(uri, {
 });
 
 async function run() {
-  
+  console.log('We got there, friends!')
 
   //This function verifies the Shopify signature
   const verifyShopifyAppProxy = (req, res, next) => {
