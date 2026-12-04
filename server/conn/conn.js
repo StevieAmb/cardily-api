@@ -9,8 +9,7 @@ dotenv.config();
 
 const app = express();
 
-app.use(cors(),
-console.log('tine 13')); 
+app.use(cors()); 
 app.use(express.json());
 
 // Global error handling
