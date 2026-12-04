@@ -134,7 +134,10 @@ async function run() {
       console.log(customerID, `line 131`)
 
       try {
-        console.log('Received request:', occasion);
+        console.log('Received proxy request:', {
+        hasCustomerId: Boolean(customerID),
+        sectionId: req.query.section_id,
+       });
         console.log(req.query.section_id, 'get request')
         let collection = await database.collection("AddressBookKeepers");
         let result = await collection.find().toArray();
