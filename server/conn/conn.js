@@ -92,6 +92,18 @@ async function run() {
     let database = await client.db("Prayers");
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
 
+    app.all("/api/proxy", (req, res, next) => {
+      console.log("App proxy request:", {
+      method: req.method,
+      path: req.path,
+      queryKeys: Object.keys(req.query),
+      hasSignature: Boolean(req.query.signature),
+      hasCustomerId: Boolean(req.query.logged_in_customer_id),
+    });
+
+  next();
+});
+
     app.get('/:id', async (req, res, err) => {
       try {
         console.log('Received request:', req.body);
