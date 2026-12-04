@@ -14,6 +14,7 @@ app.use(express.json());
 
 // Global error handling
 app.use(function (err, req, res, next) {
+  console.log('line 17: HELLO')
   console.log(`Error message: ${err.message}`);
   console.log(`Request body: ${JSON.stringify(req.body)}`);
   console.error(err);
@@ -93,6 +94,7 @@ async function run() {
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
 
     app.all("/api/proxy", (req, res, next) => {
+      console.log('line 97: HELLO')
       console.log("App proxy request:", {
       method: req.method,
       path: req.path,
