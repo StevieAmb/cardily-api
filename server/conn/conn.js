@@ -18,12 +18,11 @@ app.use(function (err, req, res, next) {
   console.log(`Error message: ${err.message}`);
   console.log(`Request body: ${JSON.stringify(req.body)}`);
   console.error(err);
-  res.status(err.statusCode || 500).send(`Something else ${req.query}`);
+  res.status(err.statusCode || 500).send(`Internal Server Error`);
 });
 
 const PORT = process.env.PORT
 const SHOPIFY_API_SECRET = process.env.SHOPIFY_API_SECRET
-console.log()
 
 app.set('port', PORT || 3001);
 
