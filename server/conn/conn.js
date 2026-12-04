@@ -148,7 +148,9 @@ async function run() {
       } catch(err) {
         console.log(req.query.section_id, 'get request')
         console.error('Error fetching data:', err);
-        res.status(500).send(`Internal Server Error, this is what is sending the error ${req.query}`);
+        res.status(500).type("text/plain").send(
+          "CARDILY_PROXY_HANDLER_ERROR_V2_BUG"
+        );
       }
     })
 
