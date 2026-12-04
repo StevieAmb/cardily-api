@@ -101,29 +101,34 @@ async function run() {
       hasCustomerId: Boolean(req.query.logged_in_customer_id),
     });
 
+    if (!req.query.signature) {
+      return res.status(400).json({ error: "Missing Shopify proxy signature" });
+    }
+
   next();
 });
 
-    app.get('/:id', async (req, res, err) => {
-      try {
-        console.log('Received request:', req.body);
-        let collection = await database.collection("AddressBookKeepers");
-        let result = await collection.find().toArray();
-        let matchingUser = result.find(occasion => occasion.id === req.params.id)
-        if(matchingUser) {
-          res.json(matchingUser.occasions)
-        } else {
-          res.send('I am not able to find your saved occasions.')
-        }
-      } catch(err) {
-        console.error('Error fetching data:', err);
-        res.status(500).send('Internal Server Error');
-      }
-    })
+    // app.get('/:id', async (req, res, err) => {
+    //   try {
+    //     console.log('Received request:', req.body);
+    //     let collection = await database.collection("AddressBookKeepers");
+    //     let result = await collection.find().toArray();
+    //     let matchingUser = result.find(occasion => occasion.id === req.params.id)
+    //     if(matchingUser) {
+    //       res.json(matchingUser.occasions)
+    //     } else {
+    //       res.send('I am not able to find your saved occasions.')
+    //     }
+    //   } catch(err) {
+    //     console.error('Error fetching data:', err);
+    //     res.status(500).send('Internal Server Error');
+    //   }
+    // })
 
-    app.get('api/proxy', verifyShopifyAppProxy, async (req, res, err) => {
+    app.get('api/proxy', async (req, res, err) => {
       let customerID = req.query.logged_in_customer_id
-      let occasion = req.body
+
+      console.log(customerID, `line 131`)
 
       try {
         console.log('Received request:', occasion);
