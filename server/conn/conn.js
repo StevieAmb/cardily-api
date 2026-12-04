@@ -17,7 +17,7 @@ app.use(function (err, req, res, next) {
   console.log(`Error message: ${err.message}`);
   console.log(`Request body: ${JSON.stringify(req.body)}`);
   console.error(err);
-  res.status(err.statusCode || 500).send('Internal Server Error');
+  res.status(err.statusCode || 500).send(`Internal Server Error ${req.query}`);
 });
 
 const PORT = process.env.PORT
@@ -132,6 +132,7 @@ async function run() {
 
       try {
         console.log('Received request:', occasion);
+        console.log(req.query.section_id, 'get request')
         let collection = await database.collection("AddressBookKeepers");
         let result = await collection.find().toArray();
         let matchingUser = result.find(occasion => occasion.id === customerID)
@@ -141,34 +142,35 @@ async function run() {
           res.send('I am not able to find your saved occasions.')
         }
       } catch(err) {
+        console.log(req.query.section_id, 'get request')
         console.error('Error fetching data:', err);
-        res.status(500).send('Internal Server Error, this is what is sending the error');
+        res.status(500).send(`Internal Server Error, this is what is sending the error ${req.query}`);
       }
     })
 
 
-    app.patch('/:id', async (req, res) => {
-      try {
-        const collection = database.collection('AddressBookKeepers');
+    // app.patch('/:id', async (req, res) => {
+    //   try {
+    //     const collection = database.collection('AddressBookKeepers');
 
-        const result = await collection.updateOne(
-          { id: req.params.id },
-          { $pull: { occasions: { occasion: req.body.occasion } } }
-        );
+    //     const result = await collection.updateOne(
+    //       { id: req.params.id },
+    //       { $pull: { occasions: { occasion: req.body.occasion } } }
+    //     );
 
-        if (result.matchedCount === 0) {
-          return res.status(404).send('Unable to find user');
-        }
+    //     if (result.matchedCount === 0) {
+    //       return res.status(404).send('Unable to find user');
+    //     }
 
-        return res.status(200).json({
-          message: 'Occasion removed',
-          modifiedCount: result.modifiedCount
-        });
-      } catch (err) {
-        console.error('Error patching data:', err);
-        return res.status(500).send('Internal Server Error');
-      }
-    });
+    //     return res.status(200).json({
+    //       message: 'Occasion removed',
+    //       modifiedCount: result.modifiedCount
+    //     });
+    //   } catch (err) {
+    //     console.error('Error patching data:', err);
+    //     return res.status(500).send('Internal Server Error');
+    //   }
+    // });
 
     // app.post('/occasions/:id', async (req, res) => {
     //   let collection = await database.collection("AddressBookKeepers");
