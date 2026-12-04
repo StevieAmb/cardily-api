@@ -17,7 +17,7 @@ app.use(function (err, req, res, next) {
   console.log(`Error message: ${err.message}`);
   console.log(`Request body: ${JSON.stringify(req.body)}`);
   console.error(err);
-  res.status(err.statusCode || 500).send(`Internal Server Error ${req.query}`);
+  res.status(err.statusCode || 500).send(`Something else ${req.query}`);
 });
 
 const PORT = process.env.PORT
