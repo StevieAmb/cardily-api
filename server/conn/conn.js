@@ -193,17 +193,15 @@ async function run() {
 
     app.post('/api/proxy/occasions', async (req, res) => {
       let customerID = req.query.logged_in_customer_id
-      let occasion = req.body
 
       let collection = await database.collection("AddressBookKeepers");
       let presentOccasions = await collection.find().toArray();
       let matchingUser = presentOccasions.find(occasion => occasion.id === customerID)
-      if(matchingUser) {
-        return result = await collection.updateOne({id: customerID}, {$push: {occasions:  req.body}})
-      } else {
-        return result = await collection.insertOne({id: customerID, occasions:[req.body]});
-      }
-   
+      let result;
+      matchingUser ? result = await collection.updateOne({id: customerID}, {$push: {occasions:  req.body}}) :
+      result = await collection.insertOne({id: customerID, occasions:[req.body]});
+      
+    
       res.send(result)
     })
 
