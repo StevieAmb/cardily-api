@@ -194,6 +194,10 @@ async function run() {
     app.post('/api/proxy/occasions', async (req, res) => {
       let customerID = req.query.logged_in_customer_id
 
+      if (typeof customerID !== 'string' || !customerID) {
+      return res.status(401).json({ error: 'Please sign in first.' });
+}
+
       let collection = await database.collection("AddressBookKeepers");
       let presentOccasions = await collection.find().toArray();
       let matchingUser = presentOccasions.find(occasion => occasion.id === customerID)
