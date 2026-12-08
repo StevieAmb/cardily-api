@@ -42,49 +42,65 @@ async function run() {
 
   //This function verifies the Shopify signature
   const verifyShopifyAppProxy = (req, res, next) => {
-    // Use the raw query string so duplicate parameters (like extra=1&extra=2)
-    // are preserved. In Express, req.originalUrl includes the query string.
-    const queryString = req.originalUrl.split("?")[1] ?? "";
-    const params = new URLSearchParams(queryString);
+  if (!SHOPIFY_API_SECRET) {
+    console.error("Missing Shopify app secret");
+    return res.status(500).json({
+      error: "Server configuration error",
+    });
+  }
 
-    const signature = params.get("signature");
-    if (!signature || !SHOPIFY_API_SECRET) {
-      return res.status(403).send("Invalid Shopify signature");
+  const questionMarkIndex = req.originalUrl.indexOf("?");
+  const queryString =
+    questionMarkIndex === -1
+      ? ""
+      : req.originalUrl.slice(questionMarkIndex + 1);
+
+  const params = new URLSearchParams(queryString);
+  const signatures = params.getAll("signature");
+
+  // Require exactly one signature containing 64 hexadecimal characters.
+  if (
+    signatures.length !== 1 ||
+    !/^[a-f0-9]{64}$/i.test(signatures[0])
+  ) {
+    return res.status(403).json({
+      error: "Invalid Shopify signature",
+    });
+  }
+
+  const signature = signatures[0];
+  params.delete("signature");
+
+  const grouped = new Map();
+
+  for (const [key, value] of params) {
+    if (!grouped.has(key)) {
+      grouped.set(key, []);
     }
 
-    params.delete("signature");
+    grouped.get(key).push(value);
+  }
 
-      // Group repeated keys, sort keys, join repeated values with commas,
-      // then concatenate key=value pairs without separators.
-      const grouped = new Map();
-      for (const [key, value] of params) {
-        if (!grouped.has(key)) grouped.set(key, []);
-        grouped.get(key).push(value);
-      }
+  const message = [...grouped.entries()]
+    .map(([key, values]) => `${key}=${values.join(",")}`)
+    .sort()
+    .join("");
 
-      const message = [...grouped.entries()]
-        .sort(([a], [b]) => a.localeCompare(b))
-        .map(([key, values]) => `${key}=${values.join(",")}`)
-        .join("");
+  const calculatedBuffer = crypto
+    .createHmac("sha256", SHOPIFY_API_SECRET)
+    .update(message)
+    .digest();
 
-      const calculated = crypto
-        .createHmac("sha256", SHOPIFY_API_SECRET)
-        .update(message)
-        .digest("hex");
+  const suppliedBuffer = Buffer.from(signature, "hex");
 
-      // Compare safely, including when lengths differ.
-      const suppliedBuffer = Buffer.from(signature, "hex");
-      const calculatedBuffer = Buffer.from(calculated, "hex");
+  if (!crypto.timingSafeEqual(suppliedBuffer, calculatedBuffer)) {
+    return res.status(403).json({
+      error: "Invalid Shopify signature",
+    });
+  }
 
-      if (
-        suppliedBuffer.length !== calculatedBuffer.length ||
-        !crypto.timingSafeEqual(suppliedBuffer, calculatedBuffer)
-      ) {
-        return res.status(403).send("Invalid Shopify signature");
-      }
-
-      next();
-    }
+  return next();
+};
 
   try {
     // Connect the client to the server	(optional starting in v4.7)
@@ -109,7 +125,7 @@ async function run() {
   next();
 });
 
-    app.get('/api/proxy', async (req, res, err) => {
+    app.get('/api/proxy', verifyShopifyAppProxy, async (req, res, err) => {
       let customerID = req.query.logged_in_customer_id
 
       console.log(customerID, `line 131`)
@@ -138,28 +154,30 @@ async function run() {
     })
 
 
-    // app.patch('/:id', async (req, res) => {
-    //   try {
-    //     const collection = database.collection('AddressBookKeepers');
+    app.patch('/api/proxy', verifyShopifyAppProxy, async (req, res) => {
+      let customerID = req.query.logged_in_customer_id
 
-    //     const result = await collection.updateOne(
-    //       { id: req.params.id },
-    //       { $pull: { occasions: { occasion: req.body.occasion } } }
-    //     );
+      try {
+        const collection = database.collection('AddressBookKeepers');
 
-    //     if (result.matchedCount === 0) {
-    //       return res.status(404).send('Unable to find user');
-    //     }
+        const result = await collection.updateOne(
+          { id: customerID },
+          { $pull: { occasions: { occasion: req.body.occasion } } }
+        );
 
-    //     return res.status(200).json({
-    //       message: 'Occasion removed',
-    //       modifiedCount: result.modifiedCount
-    //     });
-    //   } catch (err) {
-    //     console.error('Error patching data:', err);
-    //     return res.status(500).send('Internal Server Error');
-    //   }
-    // });
+        if (result.matchedCount === 0) {
+          return res.status(404).send('Unable to find user');
+        }
+
+        return res.status(200).json({
+          message: 'Occasion removed',
+          modifiedCount: result.modifiedCount
+        });
+      } catch (err) {
+        console.error('Error patching data:', err);
+        return res.status(500).send('Internal Server Error');
+      }
+    });
 
     // app.post('/occasions/:id', async (req, res) => {
     //   let collection = await database.collection("AddressBookKeepers");
@@ -174,7 +192,7 @@ async function run() {
     //   res.send(result)
     // })
 
-    app.post('/api/proxy/occasions', async (req, res) => {
+    app.post('/api/proxy/occasions', verifyShopifyAppProxy, async (req, res) => {
       let customerID = req.query.logged_in_customer_id
 
       if (typeof customerID !== 'string' || !customerID) {
