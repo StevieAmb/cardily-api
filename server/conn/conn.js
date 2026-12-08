@@ -162,7 +162,7 @@ async function run() {
 
         const result = await collection.updateOne(
           { id: customerID },
-          { $pull: { occasions: { occasion: req.body.occasion } } }
+          { $pull: { occasions: { occasion: req.body } } }
         );
 
         if (result.matchedCount === 0) {
