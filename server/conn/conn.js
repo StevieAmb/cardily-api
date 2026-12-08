@@ -38,7 +38,6 @@ const client = new MongoClient(uri, {
 });
 
 async function run() {
-  console.log('We got there, friends!')
 
   //This function verifies the Shopify signature
   const verifyShopifyAppProxy = (req, res, next) => {
@@ -128,14 +127,7 @@ async function run() {
     app.get('/api/proxy', verifyShopifyAppProxy, async (req, res, err) => {
       let customerID = req.query.logged_in_customer_id
 
-      console.log(customerID, `line 131`)
-
       try {
-        console.log('Received proxy request:', {
-        hasCustomerId: Boolean(customerID),
-        sectionId: req.query.section_id,
-       });
-        console.log(req.query.section_id, 'get request')
         let collection = await database.collection("AddressBookKeepers");
         let result = await collection.find().toArray();
         let matchingUser = result.find(occasion => occasion.id === customerID)
@@ -145,7 +137,6 @@ async function run() {
           res.send('I am not able to find your saved occasions.')
         }
       } catch(err) {
-        console.log(req.query.section_id, 'get request')
         console.error('Error fetching data:', err);
         res.status(500).type("text/plain").send(
           "CARDILY_PROXY_HANDLER_ERROR_V2_BUG"
@@ -158,16 +149,14 @@ async function run() {
       let customerID = req.query.logged_in_customer_id
 
       try {
-        const collection = database.collection('AddressBookKeepers');
+        let collection = await database.collection("AddressBookKeepers");
+        let presentOccasions = await collection.find().toArray();
+        let matchingUser = presentOccasions.find(occasion => occasion.id === customerID)
 
-        const result = await collection.updateOne(
+        matchingUser ? result = await collection.updateOne(
           { id: customerID },
           { $pull: { occasions: { occasion: req.body } } }
-        );
-
-        if (result.matchedCount === 0) {
-          return res.status(404).send('Unable to find user');
-        }
+        ) : res.status(404).send('Unable to find user');
 
         return res.status(200).json({
           message: 'Occasion removed',
