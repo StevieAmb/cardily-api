@@ -179,9 +179,9 @@ async function run() {
         modifiedCount: result.modifiedCount,
       });
     } catch (err) {
-      console.error('Error patching data:', err);
+        console.error('Error patching data:', err);
 
-      return res.status(500).json({
+        return res.status(500).json({
         message: 'Internal Server Error',
       });
     }
