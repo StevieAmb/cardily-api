@@ -169,7 +169,7 @@ async function run() {
 
       const result = await collection.updateOne(
         { id: customerID },
-        { $pull: { occasions: { occasion: req.body } } }
+        { $pull: { occasions: { occasion: req.body.occasion } } }
       );
 
       return res.status(200).json({
