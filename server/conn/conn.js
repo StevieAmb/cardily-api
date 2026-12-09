@@ -145,28 +145,47 @@ async function run() {
     })
 
 
-    app.patch('/api/proxy', verifyShopifyAppProxy, async (req, res) => {
-      let customerID = req.query.logged_in_customer_id
+  app.patch('/api/proxy', verifyShopifyAppProxy, async (req, res) => {
+    const customerID = req.query.logged_in_customer_id;
 
-      try {
-        let collection = await database.collection("AddressBookKeepers");
-        let presentOccasions = await collection.find().toArray();
-        let matchingUser = presentOccasions.find(occasion => occasion.id === customerID)
+    if (!customerID) {
+      return res.status(401).json({
+        message: 'Please sign in before removing an occasion.',
+      });
+    }
 
-        matchingUser ? result = await collection.updateOne(
-          { id: customerID },
-          { $pull: { occasions: { occasion: req.body } } }
-        ) : res.status(404).send('Unable to find user');
+    try {
+      const collection = database.collection("AddressBookKeepers");
 
-        return res.status(200).json({
-          message: 'Occasion removed',
-          modifiedCount: result.modifiedCount
+      const matchingUser = await collection.findOne({
+        id: customerID,
+      });
+
+      if (!matchingUser) {
+        return res.status(404).json({
+          message: 'Unable to find user',
         });
-      } catch (err) {
-        console.error('Error patching data:', err);
-        return res.status(500).send('Internal Server Error');
       }
-    });
+
+      const result = await collection.updateOne(
+        { id: customerID },
+        { $pull: { occasions: { occasion: req.body } } }
+      );
+
+      return res.status(200).json({
+        message: result.modifiedCount
+          ? 'Occasion removed'
+          : 'No matching occasion was removed',
+        modifiedCount: result.modifiedCount,
+      });
+    } catch (err) {
+      console.error('Error patching data:', err);
+
+      return res.status(500).json({
+        message: 'Internal Server Error',
+      });
+    }
+  });
 
     // app.post('/occasions/:id', async (req, res) => {
     //   let collection = await database.collection("AddressBookKeepers");
